@@ -117,11 +117,15 @@ class PushHelper
         // so callers can cap how long FCM may hold it for an offline phone.
         $android = ['priority' => 'high'];
         if ($ttlSeconds !== null) $android['ttl'] = $ttlSeconds . 's';
+        // Web app (m.prescriptionrx.in): the same message reaches a browser's push service, where
+        // "Urgency: high" wakes a sleeping phone just like Android's high priority does.
+        $webpush = ['headers' => ['Urgency' => 'high'] + ($ttlSeconds !== null ? ['TTL' => (string) $ttlSeconds] : [])];
         return self::deliver($tokens, static fn (string $t): array => [
             'message' => [
                 'token'   => $t,
                 'data'    => array_map('strval', $data),
                 'android' => $android,
+                'webpush' => $webpush,
             ],
         ]);
     }
