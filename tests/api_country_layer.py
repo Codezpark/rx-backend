@@ -26,6 +26,14 @@ call("PUT", "doctor/clinic-settings", {"currency": "OMR", "country": "OM"}, tok)
 check("Oman: 8 digits accepted", call("PUT", "doctor/clinic", dict(clinic, mobile="91234567"), tok)[0] == 200)
 check("Oman: 9 digits refused", call("PUT", "doctor/clinic", dict(clinic, mobile="501234567"), tok)[0] == 422)
 
+# Yemen and Sudan: 9 digits
+for country, currency, name in (("YE", "YER", "Yemen"), ("SD", "SDG", "Sudan")):
+    s, r = call("PUT", "doctor/clinic-settings", {"currency": currency, "country": country}, tok)
+    check(f"{name} / {currency} can be chosen", s == 200, r)
+    check(f"{name}: 9 digits accepted", call("PUT", "doctor/clinic", dict(clinic, mobile="912345678"), tok)[0] == 200)
+    check(f"{name}: 8 digits refused", call("PUT", "doctor/clinic", dict(clinic, mobile="91234567"), tok)[0] == 422)
+call("PUT", "doctor/clinic-settings", {"currency": "OMR", "country": "OM"}, tok)
+
 # tax number round trip + clearing
 s, r = call("PUT", "doctor/clinic", dict(clinic, mobile="91234567", tax_number="100234567800003"), tok)
 check("the tax number is saved and returned", s == 200 and r["data"]["clinic"].get("tax_number") == "100234567800003", r)
